@@ -4,7 +4,7 @@
 
 2. [x] Menu Display Frontend — Build SPA page that fetches and displays drinks and pastries from the backend API in a responsive grid layout `S`
 
-3. [ ] Order Domain Model — Create order aggregate with line items, customer name, and order status; implement repository and service layer following DDD patterns `M`
+3. [x] Order Domain Model — Create order aggregate with line items, customer name, and order status; implement repository and service layer following DDD patterns `M`
 
 4. [ ] Order Placement API — Implement JAX-RS endpoints for creating orders and retrieving order details; validate order contents against available menu items `S`
 

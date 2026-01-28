@@ -12,21 +12,21 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
 #### Task Group 1: Order Enums
 **Dependencies:** None
 
-- [ ] 1.0 Complete Order enums
-  - [ ] 1.1 Write 3-4 focused tests for enum behaviors
+- [x] 1.0 Complete Order enums
+  - [x] 1.1 Write 3-4 focused tests for enum behaviors
     - Test OrderStatus enum values exist (PENDING, CONFIRMED, READY, COMPLETED, CANCELLED)
     - Test ItemType enum values exist (DRINK, PASTRY)
     - Test OrderStatus.valueOf() works correctly for valid values
     - Test ItemType.valueOf() works correctly for valid values
-  - [ ] 1.2 Create OrderStatus enum in `io.arrogantprogrammer.order.domain`
+  - [x] 1.2 Create OrderStatus enum in `io.arrogantprogrammer.order.domain`
     - Values: PENDING, CONFIRMED, READY, COMPLETED, CANCELLED
     - Location: `coffeeshop26/src/main/java/io/arrogantprogrammer/order/domain/OrderStatus.java`
     - Follow pattern from existing `Size.java` enum in menu domain
-  - [ ] 1.3 Create ItemType enum in `io.arrogantprogrammer.order.domain`
+  - [x] 1.3 Create ItemType enum in `io.arrogantprogrammer.order.domain`
     - Values: DRINK, PASTRY
     - Location: `coffeeshop26/src/main/java/io/arrogantprogrammer/order/domain/ItemType.java`
     - Simple enum with two values to distinguish line item types
-  - [ ] 1.4 Ensure enum tests pass
+  - [x] 1.4 Ensure enum tests pass
     - Run ONLY the 3-4 tests written in 1.1
     - Verify enums compile and values are accessible
 
@@ -43,8 +43,8 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
 #### Task Group 2: Domain Entities and Aggregate Design
 **Dependencies:** Task Group 1
 
-- [ ] 2.0 Complete domain entities
-  - [ ] 2.1 Write 6-8 focused tests for entity behaviors
+- [x] 2.0 Complete domain entities
+  - [x] 2.1 Write 6-8 focused tests for entity behaviors
     - Test Order creation with UUID and customerName
     - Test Order initializes with PENDING status
     - Test Order.addLineItem adds item to collection
@@ -53,7 +53,7 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
     - Test Order.isValidTransition rejects invalid transitions (PENDING->READY, COMPLETED->CANCELLED)
     - Test Order.isValidTransition allows any state->CANCELLED (except COMPLETED)
     - Test OrderLineItem creation with required fields
-  - [ ] 2.2 Create OrderLineItem entity
+  - [x] 2.2 Create OrderLineItem entity
     - Location: `coffeeshop26/src/main/java/io/arrogantprogrammer/order/domain/OrderLineItem.java`
     - Extend PanacheEntity for auto-generated Long ID
     - Fields:
@@ -66,7 +66,7 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
     - ManyToOne relationship to Order with `@JoinColumn(name = "order_id")`
     - Use `@Column(precision = 10, scale = 2)` for unitPrice matching existing pattern
     - Default constructor and builder/constructor for creation
-  - [ ] 2.3 Create Order entity (aggregate root)
+  - [x] 2.3 Create Order entity (aggregate root)
     - Location: `coffeeshop26/src/main/java/io/arrogantprogrammer/order/domain/Order.java`
     - Extend PanacheEntityBase (not PanacheEntity) for custom UUID primary key
     - Fields:
@@ -78,15 +78,15 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
       - `lineItems` (List of OrderLineItem with cascade ALL, orphan removal)
     - Use `@GeneratedValue` strategy or manual UUID generation in constructor
     - OneToMany relationship with `cascade = CascadeType.ALL, orphanRemoval = true`
-  - [ ] 2.4 Implement Order.addLineItem method
+  - [x] 2.4 Implement Order.addLineItem method
     - Add line item to collection
     - Set the back-reference on the line item
     - Maintain bidirectional relationship integrity
-  - [ ] 2.5 Implement Order.calculateTotal method
+  - [x] 2.5 Implement Order.calculateTotal method
     - Sum all line items: unitPrice * quantity
     - Return BigDecimal result
     - Use for computing total at order creation
-  - [ ] 2.6 Implement Order.isValidTransition method
+  - [x] 2.6 Implement Order.isValidTransition method
     - Parameter: target OrderStatus
     - Return boolean indicating if transition is valid
     - Valid transitions:
@@ -95,12 +95,12 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
       - READY -> COMPLETED
       - Any state -> CANCELLED (except from COMPLETED)
     - Used by OrderService to validate before status update
-  - [ ] 2.7 Implement Order.updateStatus method
+  - [x] 2.7 Implement Order.updateStatus method
     - Parameter: target OrderStatus
     - Call isValidTransition to validate
     - Throw IllegalStateException with descriptive message for invalid transitions
     - Update orderStatus field if valid
-  - [ ] 2.8 Ensure entity tests pass
+  - [x] 2.8 Ensure entity tests pass
     - Run ONLY the 6-8 tests written in 2.1
     - Verify all entity behaviors work correctly
     - Do NOT run the entire test suite at this stage
@@ -120,8 +120,8 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
 #### Task Group 3: OrderService Application Layer
 **Dependencies:** Task Group 2
 
-- [ ] 3.0 Complete OrderService
-  - [ ] 3.1 Write 6-8 focused tests for OrderService
+- [x] 3.0 Complete OrderService
+  - [x] 3.1 Write 6-8 focused tests for OrderService
     - Test createOrder successfully creates order with line items
     - Test createOrder throws exception when no line items provided
     - Test createOrder throws exception for invalid customer name (null/empty)
@@ -130,20 +130,20 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
     - Test updateOrderStatus throws IllegalStateException for invalid transitions
     - Test getOrderById returns Optional with order when found
     - Test getOrderById returns empty Optional when not found
-  - [ ] 3.2 Create OrderService class
+  - [x] 3.2 Create OrderService class
     - Location: `coffeeshop26/src/main/java/io/arrogantprogrammer/order/application/OrderService.java`
     - Use `@ApplicationScoped` annotation matching MenuService pattern
     - Inject MenuService for looking up current menu prices
     - Include section comments for Query Methods and Mutation Methods
-  - [ ] 3.3 Implement getOrderById method
+  - [x] 3.3 Implement getOrderById method
     - Parameter: UUID orderId
     - Return: `Optional<Order>`
     - Use Panache findById with null check wrapped in Optional
-  - [ ] 3.4 Implement getAllOrders method
+  - [x] 3.4 Implement getAllOrders method
     - Return: `List<Order>`
     - Use Panache listAll() pattern
     - No pagination required for initial implementation
-  - [ ] 3.5 Implement createOrder method
+  - [x] 3.5 Implement createOrder method
     - Parameters: customerName (String), line item details (list of item type, item ID, quantity, size)
     - Validations:
       - Customer name must not be null or empty
@@ -161,18 +161,18 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
     - Persist Order using Panache
     - Return created Order
     - Use `@Transactional` annotation
-  - [ ] 3.6 Implement updateOrderStatus method
+  - [x] 3.6 Implement updateOrderStatus method
     - Parameters: UUID orderId, OrderStatus newStatus
     - Find order by ID, throw exception if not found
     - Call Order.updateStatus (which validates and throws if invalid)
     - Return updated Order
     - Use `@Transactional` annotation
-  - [ ] 3.7 Create CreateOrderLineItemCommand record (optional helper)
+  - [x] 3.7 Create CreateOrderLineItemCommand record (optional helper)
     - Location: `coffeeshop26/src/main/java/io/arrogantprogrammer/order/application/CreateOrderLineItemCommand.java`
     - Record with: itemType, itemId, quantity, size (nullable)
     - Used as parameter for createOrder to encapsulate line item input
     - Makes the createOrder method signature cleaner
-  - [ ] 3.8 Ensure OrderService tests pass
+  - [x] 3.8 Ensure OrderService tests pass
     - Run ONLY the 6-8 tests written in 3.1
     - Verify service behaviors work correctly
     - Do NOT run the entire test suite at this stage
@@ -192,18 +192,18 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
 #### Task Group 4: Test Review and Integration Verification
 **Dependencies:** Task Groups 1-3
 
-- [ ] 4.0 Review and verify complete implementation
-  - [ ] 4.1 Review tests from Task Groups 1-3
+- [x] 4.0 Review and verify complete implementation
+  - [x] 4.1 Review tests from Task Groups 1-3
     - Review the 3-4 tests from Task Group 1 (enums)
     - Review the 6-8 tests from Task Group 2 (entities)
     - Review the 6-8 tests from Task Group 3 (OrderService)
     - Total existing tests: approximately 15-20 tests
-  - [ ] 4.2 Analyze test coverage gaps for Order domain only
+  - [x] 4.2 Analyze test coverage gaps for Order domain only
     - Identify any critical business rules not covered
     - Focus ONLY on Order domain model requirements from spec
     - Prioritize integration between OrderService and domain entities
     - Do NOT assess entire application test coverage
-  - [ ] 4.3 Write up to 6 additional integration tests if needed
+  - [x] 4.3 Write up to 6 additional integration tests if needed
     - Test end-to-end order creation with both DRINK and PASTRY items
     - Test order creation with multiple line items calculates correct total
     - Test full status progression: PENDING -> CONFIRMED -> READY -> COMPLETED
@@ -211,12 +211,12 @@ This spec implements the Order aggregate root with OrderLineItem child entities,
     - Test cancellation from CONFIRMED state
     - Test that COMPLETED orders cannot be cancelled
     - Maximum of 6 additional tests to fill critical gaps
-  - [ ] 4.4 Run all Order domain tests
+  - [x] 4.4 Run all Order domain tests
     - Run ONLY tests related to Order domain model
     - Expected total: approximately 21-26 tests maximum
     - Do NOT run the entire application test suite
     - Verify all Order-related tests pass
-  - [ ] 4.5 Verify package structure follows DDD conventions
+  - [x] 4.5 Verify package structure follows DDD conventions
     - Domain layer: `io.arrogantprogrammer.order.domain`
       - Order.java (aggregate root)
       - OrderLineItem.java (child entity)
