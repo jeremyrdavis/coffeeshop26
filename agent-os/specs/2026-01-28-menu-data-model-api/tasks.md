@@ -56,15 +56,15 @@ This feature implements domain entities for drinks and pastries with JAX-RS REST
 #### Task Group 2: Application Service
 **Dependencies:** Task Group 1
 
-- [ ] 2.0 Complete application service layer
-  - [ ] 2.1 Write 4-6 focused tests for MenuService
+- [x] 2.0 Complete application service layer
+  - [x] 2.1 Write 4-6 focused tests for MenuService
     - Test getAllDrinks() returns list of drinks
     - Test getAllPastries() returns list of pastries
     - Test getDrinkById() returns drink when found
     - Test getDrinkById() returns empty Optional when not found
     - Test getPastryById() returns pastry when found
     - Test getPastryById() returns empty Optional when not found
-  - [ ] 2.2 Create MenuService
+  - [x] 2.2 Create MenuService
     - Location: `io.arrogantprogrammer.menu.application.MenuService`
     - Use `@ApplicationScoped` CDI annotation
     - Implement query methods using Panache active record pattern:
@@ -80,7 +80,7 @@ This feature implements domain entities for drinks and pastries with JAX-RS REST
       - `updatePastry(Long id, Pastry pastry)`: updates and returns Optional<Pastry>
       - `deletePastry(Long id)`: deletes and returns boolean success
     - Use `@Transactional` for mutation methods
-  - [ ] 2.3 Ensure application layer tests pass
+  - [x] 2.3 Ensure application layer tests pass
     - Run ONLY the 4-6 tests written in 2.1
     - Verify service methods work with Panache
     - Do NOT run the entire test suite at this stage
@@ -98,35 +98,35 @@ This feature implements domain entities for drinks and pastries with JAX-RS REST
 #### Task Group 3: Data Transfer Objects
 **Dependencies:** Task Group 1
 
-- [ ] 3.0 Complete DTO layer
-  - [ ] 3.1 Write 3-4 focused tests for DTOs
+- [x] 3.0 Complete DTO layer
+  - [x] 3.1 Write 3-4 focused tests for DTOs
     - Test DrinkDTO record creation and field access
     - Test PastryDTO record creation and field access
     - Test MenuDTO contains both drink and pastry lists
     - Test DTO mapping from entity to DTO
-  - [ ] 3.2 Create DrinkDTO record
+  - [x] 3.2 Create DrinkDTO record
     - Location: `io.arrogantprogrammer.menu.infrastructure.dto.DrinkDTO`
     - Fields: id (Long), name (String), description (String), prices (Map<String, BigDecimal>)
     - Note: prices map uses String keys for JSON serialization of Size enum
-  - [ ] 3.3 Create PastryDTO record
+  - [x] 3.3 Create PastryDTO record
     - Location: `io.arrogantprogrammer.menu.infrastructure.dto.PastryDTO`
     - Fields: id (Long), name (String), description (String), price (BigDecimal), isVegan (boolean), isGlutenFree (boolean)
-  - [ ] 3.4 Create MenuDTO record
+  - [x] 3.4 Create MenuDTO record
     - Location: `io.arrogantprogrammer.menu.infrastructure.dto.MenuDTO`
     - Fields: drinks (List<DrinkDTO>), pastries (List<PastryDTO>)
-  - [ ] 3.5 Create DrinkCreateDTO and DrinkUpdateDTO records
+  - [x] 3.5 Create DrinkCreateDTO and DrinkUpdateDTO records
     - Location: `io.arrogantprogrammer.menu.infrastructure.dto`
     - DrinkCreateDTO: name (String), description (String), prices (Map<String, BigDecimal>)
     - DrinkUpdateDTO: name (String), description (String), prices (Map<String, BigDecimal>)
-  - [ ] 3.6 Create PastryCreateDTO and PastryUpdateDTO records
+  - [x] 3.6 Create PastryCreateDTO and PastryUpdateDTO records
     - Location: `io.arrogantprogrammer.menu.infrastructure.dto`
     - PastryCreateDTO: name (String), description (String), price (BigDecimal), isVegan (boolean), isGlutenFree (boolean)
     - PastryUpdateDTO: name (String), description (String), price (BigDecimal), isVegan (boolean), isGlutenFree (boolean)
-  - [ ] 3.7 Create DtoMapper utility class
+  - [x] 3.7 Create DtoMapper utility class
     - Location: `io.arrogantprogrammer.menu.infrastructure.dto.DtoMapper`
     - Static methods to convert entities to DTOs and vice versa
     - Handle Size enum to String conversion for JSON compatibility
-  - [ ] 3.8 Ensure DTO tests pass
+  - [x] 3.8 Ensure DTO tests pass
     - Run ONLY the 3-4 tests written in 3.1
     - Verify records compile and serialize correctly
     - Do NOT run the entire test suite at this stage
