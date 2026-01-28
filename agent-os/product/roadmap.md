@@ -2,7 +2,7 @@
 
 1. [x] Menu Data Model and API — Create domain entities for drinks and pastries with JAX-RS endpoints to retrieve menu items; includes sample data seeding `S`
 
-2. [ ] Menu Display Frontend — Build SPA page that fetches and displays drinks and pastries from the backend API in a responsive grid layout `S`
+2. [x] Menu Display Frontend — Build SPA page that fetches and displays drinks and pastries from the backend API in a responsive grid layout `S`
 
 3. [ ] Order Domain Model — Create order aggregate with line items, customer name, and order status; implement repository and service layer following DDD patterns `M`
 
