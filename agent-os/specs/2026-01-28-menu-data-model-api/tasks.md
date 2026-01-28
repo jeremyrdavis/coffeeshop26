@@ -145,31 +145,31 @@ This feature implements domain entities for drinks and pastries with JAX-RS REST
 #### Task Group 4: Public Menu API Resource
 **Dependencies:** Task Groups 2 and 3
 
-- [ ] 4.0 Complete public menu API
-  - [ ] 4.1 Write 5-6 focused tests for MenuResource
+- [x] 4.0 Complete public menu API
+  - [x] 4.1 Write 5-6 focused tests for MenuResource
     - Test GET /api/menu returns 200 with MenuDTO containing drinks and pastries
     - Test GET /api/menu/drinks returns 200 with list of DrinkDTO
     - Test GET /api/menu/pastries returns 200 with list of PastryDTO
     - Test GET /api/menu/drinks/{id} returns 200 with DrinkDTO when found
     - Test GET /api/menu/drinks/{id} returns 404 when not found
     - Test GET /api/menu/pastries/{id} returns 404 when not found
-  - [ ] 4.2 Create MenuResource
+  - [x] 4.2 Create MenuResource
     - Location: `io.arrogantprogrammer.menu.infrastructure.MenuResource`
     - Base path: `@Path("/api/menu")`
     - Inject MenuService
     - Reference: `GreetingResource.java` for JAX-RS pattern
-  - [ ] 4.3 Implement GET /api/menu endpoint
+  - [x] 4.3 Implement GET /api/menu endpoint
     - Returns MenuDTO with all drinks and pastries
     - Use `@GET`, `@Produces(MediaType.APPLICATION_JSON)`
-  - [ ] 4.4 Implement GET /api/menu/drinks endpoints
+  - [x] 4.4 Implement GET /api/menu/drinks endpoints
     - `GET /api/menu/drinks` returns List<DrinkDTO>
     - `GET /api/menu/drinks/{id}` returns DrinkDTO or 404
     - Use `@Path("drinks")` and `@PathParam("id")`
-  - [ ] 4.5 Implement GET /api/menu/pastries endpoints
+  - [x] 4.5 Implement GET /api/menu/pastries endpoints
     - `GET /api/menu/pastries` returns List<PastryDTO>
     - `GET /api/menu/pastries/{id}` returns PastryDTO or 404
     - Use `@Path("pastries")` and `@PathParam("id")`
-  - [ ] 4.6 Ensure public API tests pass
+  - [x] 4.6 Ensure public API tests pass
     - Run ONLY the 5-6 tests written in 4.1
     - Verify all GET endpoints return correct responses
     - Do NOT run the entire test suite at this stage
@@ -185,8 +185,8 @@ This feature implements domain entities for drinks and pastries with JAX-RS REST
 #### Task Group 5: Admin Menu API Resource
 **Dependencies:** Task Groups 2 and 3
 
-- [ ] 5.0 Complete admin menu API
-  - [ ] 5.1 Write 6-8 focused tests for AdminMenuResource
+- [x] 5.0 Complete admin menu API
+  - [x] 5.1 Write 6-8 focused tests for AdminMenuResource
     - Test POST /api/admin/menu/drinks creates drink and returns 201
     - Test PUT /api/admin/menu/drinks/{id} updates drink and returns 200
     - Test PUT /api/admin/menu/drinks/{id} returns 404 when not found
@@ -195,22 +195,22 @@ This feature implements domain entities for drinks and pastries with JAX-RS REST
     - Test PUT /api/admin/menu/pastries/{id} updates pastry and returns 200
     - Test DELETE /api/admin/menu/pastries/{id} returns 204 on success
     - Test DELETE /api/admin/menu/pastries/{id} returns 404 when not found
-  - [ ] 5.2 Create AdminMenuResource
+  - [x] 5.2 Create AdminMenuResource
     - Location: `io.arrogantprogrammer.menu.infrastructure.AdminMenuResource`
     - Base path: `@Path("/api/admin/menu")`
     - Inject MenuService
     - Note: Authentication/authorization is out of scope for this spec
-  - [ ] 5.3 Implement drink CRUD endpoints
+  - [x] 5.3 Implement drink CRUD endpoints
     - `POST /api/admin/menu/drinks` creates drink, returns 201 with DrinkDTO
     - `PUT /api/admin/menu/drinks/{id}` updates drink, returns DrinkDTO or 404
     - `DELETE /api/admin/menu/drinks/{id}` deletes drink, returns 204 or 404
     - Use `@Consumes(MediaType.APPLICATION_JSON)` for input
-  - [ ] 5.4 Implement pastry CRUD endpoints
+  - [x] 5.4 Implement pastry CRUD endpoints
     - `POST /api/admin/menu/pastries` creates pastry, returns 201 with PastryDTO
     - `PUT /api/admin/menu/pastries/{id}` updates pastry, returns PastryDTO or 404
     - `DELETE /api/admin/menu/pastries/{id}` deletes pastry, returns 204 or 404
     - Use `@Consumes(MediaType.APPLICATION_JSON)` for input
-  - [ ] 5.5 Ensure admin API tests pass
+  - [x] 5.5 Ensure admin API tests pass
     - Run ONLY the 6-8 tests written in 5.1
     - Verify all CRUD operations work correctly
     - Do NOT run the entire test suite at this stage
