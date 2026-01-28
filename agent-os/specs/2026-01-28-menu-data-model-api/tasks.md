@@ -229,26 +229,26 @@ This feature implements domain entities for drinks and pastries with JAX-RS REST
 #### Task Group 6: Sample Data and Final Integration
 **Dependencies:** Task Groups 1-5
 
-- [ ] 6.0 Complete sample data seeding and integration verification
-  - [ ] 6.1 Create import.sql with sample drinks
+- [x] 6.0 Complete sample data seeding and integration verification
+  - [x] 6.1 Create import.sql with sample drinks
     - Location: `src/main/resources/import.sql`
     - Include 10 drinks: Espresso, Americano, Latte, Cappuccino, Mocha, Cold Brew, Iced Latte, Chai Latte, Matcha Latte, Hot Chocolate
     - Each drink has SMALL, MEDIUM, LARGE prices
     - Price increments of $0.50-$1.00 between sizes
     - Insert drink_prices entries for the ElementCollection
-  - [ ] 6.2 Add sample pastries to import.sql
+  - [x] 6.2 Add sample pastries to import.sql
     - Include 6 pastries: Croissant, Blueberry Muffin, Chocolate Chip Cookie, Cinnamon Roll, Banana Bread, Vegan Brownie
     - Mix of dietary options: at least 1 vegan (Vegan Brownie), at least 1 gluten-free
     - Prices appropriate for pastry items ($2.50-$5.00 range)
-  - [ ] 6.3 Configure sequence reset in import.sql
+  - [x] 6.3 Configure sequence reset in import.sql
     - Reset sequences after seed data insertion
     - Ensure new entities get IDs after seeded data
-  - [ ] 6.4 Write 3-4 integration tests for seeded data
+  - [x] 6.4 Write 3-4 integration tests for seeded data
     - Test that 10 drinks are loaded on startup
     - Test that 6 pastries are loaded on startup
     - Test GET /api/menu returns expected count of items
     - Test at least one vegan pastry exists
-  - [ ] 6.5 Run full feature test suite
+  - [x] 6.5 Run full feature test suite
     - Run ALL tests from Task Groups 1-6
     - Expected total: approximately 25-34 tests
     - Verify all endpoints work with seeded data

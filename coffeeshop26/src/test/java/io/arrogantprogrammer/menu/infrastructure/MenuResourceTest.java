@@ -57,7 +57,8 @@ class MenuResourceTest {
 
         // Only test if there are drinks in the database
         if (drinkCount > 0) {
-            Long drinkId = given()
+            // Extract as Integer since JSON numbers are returned as Integer by RestAssured
+            Integer drinkId = given()
                 .when().get("/api/menu/drinks")
                 .then()
                     .statusCode(200)
@@ -68,7 +69,7 @@ class MenuResourceTest {
                 .then()
                     .statusCode(200)
                     .contentType("application/json")
-                    .body("id", is(drinkId.intValue()))
+                    .body("id", is(drinkId))
                     .body("name", notNullValue())
                     .body("prices", notNullValue());
         }

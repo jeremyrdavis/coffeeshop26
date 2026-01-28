@@ -1,6 +1,6 @@
 # Product Roadmap
 
-1. [ ] Menu Data Model and API — Create domain entities for drinks and pastries with JAX-RS endpoints to retrieve menu items; includes sample data seeding `S`
+1. [x] Menu Data Model and API — Create domain entities for drinks and pastries with JAX-RS endpoints to retrieve menu items; includes sample data seeding `S`
 
 2. [ ] Menu Display Frontend — Build SPA page that fetches and displays drinks and pastries from the backend API in a responsive grid layout `S`
 
