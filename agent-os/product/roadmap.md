@@ -6,7 +6,7 @@
 
 3. [x] Order Domain Model — Create order aggregate with line items, customer name, and order status; implement repository and service layer following DDD patterns `M`
 
-4. [ ] Order Placement API — Implement JAX-RS endpoints for creating orders and retrieving order details; validate order contents against available menu items `S`
+4. [x] Order Placement API — Implement JAX-RS endpoints for creating orders and retrieving order details; validate order contents against available menu items `S`
 
 5. [ ] Order Modal UI — Create modal component for order placement with item selection, quantity controls, customer name input, and order submission `M`
 
