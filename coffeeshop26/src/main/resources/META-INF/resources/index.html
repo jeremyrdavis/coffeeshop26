@@ -9,13 +9,183 @@
     <!-- Alpine.js via CDN -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-gray-100 min-h-screen" x-data="{ bodyScrollLocked: false }" :class="{ 'overflow-hidden': bodyScrollLocked }">
     <!-- Main Alpine.js Component -->
     <div x-data="{
+        // Menu state
         drinks: [],
         pastries: [],
         loading: true,
         error: null,
+
+        // Modal state (Task Group 1)
+        modalOpen: false,
+        cart: [],
+        customerName: '',
+        customerNameTouched: false,
+        orderSubmitting: false,
+        orderError: null,
+        orderResult: null,
+
+        // Size selection state for drinks (keyed by drink id)
+        drinkSizes: {},
+
+        // Initialize drink sizes to MEDIUM
+        initDrinkSizes() {
+            this.drinks.forEach(drink => {
+                if (!this.drinkSizes[drink.id]) {
+                    this.drinkSizes[drink.id] = 'MEDIUM';
+                }
+            });
+        },
+
+        // Cart management functions (Task Group 1)
+        addToCart(item, itemType, size) {
+            // Determine the price based on item type and size
+            let price;
+            if (itemType === 'DRINK') {
+                price = item.prices[size];
+            } else {
+                price = item.price;
+            }
+
+            // Check if item already exists in cart (same item, type, and size)
+            const existingIndex = this.cart.findIndex(cartItem =>
+                cartItem.itemId === item.id &&
+                cartItem.itemType === itemType &&
+                cartItem.size === size
+            );
+
+            if (existingIndex >= 0) {
+                // Increment quantity of existing item
+                this.cart[existingIndex].quantity++;
+            } else {
+                // Add new item to cart
+                this.cart.push({
+                    itemId: item.id,
+                    itemName: item.name,
+                    itemType: itemType,
+                    size: size,
+                    quantity: 1,
+                    unitPrice: price
+                });
+            }
+        },
+
+        updateQuantity(cartIndex, delta) {
+            const newQuantity = this.cart[cartIndex].quantity + delta;
+            if (newQuantity <= 0) {
+                this.removeFromCart(cartIndex);
+            } else {
+                this.cart[cartIndex].quantity = newQuantity;
+            }
+        },
+
+        removeFromCart(cartIndex) {
+            this.cart.splice(cartIndex, 1);
+        },
+
+        getCartTotal() {
+            return this.cart.reduce((total, item) => {
+                return total + (item.unitPrice * item.quantity);
+            }, 0);
+        },
+
+        clearCart() {
+            this.cart = [];
+            this.customerName = '';
+            this.customerNameTouched = false;
+            this.orderSubmitting = false;
+            this.orderError = null;
+            this.orderResult = null;
+        },
+
+        // Customer name validation (Task Group 1)
+        isValidCustomerName() {
+            if (!this.customerName || this.customerName.trim() === '') {
+                return false;
+            }
+            // Only letters, spaces, and hyphens allowed
+            const pattern = /^[a-zA-Z\s-]+$/;
+            return pattern.test(this.customerName.trim());
+        },
+
+        // Check if order can be placed
+        canPlaceOrder() {
+            return this.cart.length > 0 && this.isValidCustomerName() && !this.orderSubmitting;
+        },
+
+        // Format size for display
+        formatSize(size) {
+            if (!size) return '';
+            const sizeMap = {
+                'SMALL': 'Small',
+                'MEDIUM': 'Medium',
+                'LARGE': 'Large'
+            };
+            return sizeMap[size] || size;
+        },
+
+        // Submit order (Task Group 5)
+        async submitOrder() {
+            if (!this.canPlaceOrder()) return;
+
+            this.orderSubmitting = true;
+            this.orderError = null;
+
+            try {
+                // Build CreateOrderRequest
+                const orderRequest = {
+                    customerName: this.customerName.trim(),
+                    lineItems: this.cart.map(item => ({
+                        itemType: item.itemType,
+                        itemId: item.itemId,
+                        quantity: item.quantity,
+                        size: item.size
+                    }))
+                };
+
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(orderRequest)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to place order');
+                }
+
+                const orderData = await response.json();
+                this.orderResult = orderData;
+            } catch (err) {
+                this.orderError = 'Unable to place order. Please try again.';
+                console.error('Error placing order:', err);
+            } finally {
+                this.orderSubmitting = false;
+            }
+        },
+
+        // Format date for display
+        formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        },
+
+        // Close modal and reset
+        closeModal() {
+            this.modalOpen = false;
+            this.clearCart();
+        },
+
+        // Start new order (keep modal open)
+        startNewOrder() {
+            this.clearCart();
+            // Re-initialize drink sizes
+            this.initDrinkSizes();
+        },
 
         async fetchMenu() {
             this.loading = true;
@@ -28,6 +198,8 @@
                 const data = await response.json();
                 this.drinks = data.drinks || [];
                 this.pastries = data.pastries || [];
+                // Initialize drink sizes after loading menu
+                this.initDrinkSizes();
             } catch (err) {
                 this.error = 'Unable to load menu. Please try again.';
                 console.error('Error fetching menu:', err);
@@ -35,7 +207,7 @@
                 this.loading = false;
             }
         }
-    }" x-init="fetchMenu()">
+    }" x-init="fetchMenu()" x-effect="$root.parentElement.querySelector('body').__x_bodyScrollLocked = modalOpen; document.body.classList.toggle('overflow-hidden', modalOpen)">
 
         <!-- Page Header -->
         <header class="bg-amber-800 text-white py-8 shadow-lg">
@@ -44,6 +216,15 @@
                 <p class="mt-2 text-amber-200">Crafted with care, served with love</p>
             </div>
         </header>
+
+        <!-- Order Now Button (Task Group 2) -->
+        <div class="max-w-6xl mx-auto px-4 py-6 text-center">
+            <button
+                @click="modalOpen = true"
+                class="bg-amber-800 hover:bg-amber-700 text-white font-semibold py-3 px-8 rounded-lg text-lg transition duration-200 shadow-md hover:shadow-lg">
+                Order Now
+            </button>
+        </div>
 
         <!-- Main Content Container -->
         <main class="max-w-6xl mx-auto px-4 py-8">
@@ -133,6 +314,318 @@
                 </section>
             </div>
         </main>
+
+        <!-- Order Modal (Task Groups 2-6) -->
+        <div
+            x-show="modalOpen"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-50 overflow-y-auto"
+            @keydown.escape.window="closeModal()">
+
+            <!-- Modal Backdrop -->
+            <div class="fixed inset-0 bg-black bg-opacity-50" @click="closeModal()"></div>
+
+            <!-- Modal Panel -->
+            <div class="relative min-h-screen flex items-start justify-center p-4 pt-8 pb-8">
+                <div
+                    x-show="modalOpen"
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 transform scale-95"
+                    x-transition:enter-end="opacity-100 transform scale-100"
+                    x-transition:leave="transition ease-in duration-200"
+                    x-transition:leave-start="opacity-100 transform scale-100"
+                    x-transition:leave-end="opacity-0 transform scale-95"
+                    class="relative bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+                    @click.stop>
+
+                    <!-- Modal Header -->
+                    <div class="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 rounded-t-lg z-10">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-2xl font-bold text-gray-800">Place Your Order</h2>
+                            <button
+                                @click="closeModal()"
+                                class="text-gray-400 hover:text-gray-600 transition duration-200">
+                                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="px-6 py-4">
+
+                        <!-- Loading State (during order submission) -->
+                        <div x-show="orderSubmitting" class="flex flex-col items-center justify-center py-12">
+                            <svg class="animate-spin h-12 w-12 text-amber-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <p class="mt-4 text-lg text-gray-600">Placing order...</p>
+                        </div>
+
+                        <!-- Error State -->
+                        <div x-show="orderError && !orderSubmitting" class="mb-6">
+                            <div class="bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-lg">
+                                <p class="text-lg font-semibold" x-text="orderError"></p>
+                                <button
+                                    @click="orderError = null"
+                                    class="mt-4 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-200">
+                                    Try Again
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Receipt Display (Task Group 6) -->
+                        <div x-show="orderResult && !orderSubmitting" class="py-4">
+                            <!-- Success Header -->
+                            <div class="text-center mb-6">
+                                <div class="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+                                    <svg class="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="text-2xl font-bold text-gray-800">Order Confirmed!</h3>
+                            </div>
+
+                            <!-- Order Details -->
+                            <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <p class="text-gray-500">Order ID</p>
+                                        <p class="font-medium text-gray-800 break-all" x-text="orderResult?.id"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-500">Customer</p>
+                                        <p class="font-medium text-gray-800" x-text="orderResult?.customerName"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-500">Status</p>
+                                        <p class="font-medium text-amber-800" x-text="orderResult?.orderStatus"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-500">Date</p>
+                                        <p class="font-medium text-gray-800" x-text="formatDate(orderResult?.createdAt)"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Line Items -->
+                            <div class="mb-6">
+                                <h4 class="font-semibold text-gray-800 mb-3">Order Items</h4>
+                                <div class="space-y-2">
+                                    <template x-for="item in orderResult?.lineItems || []" :key="item.id">
+                                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                            <div>
+                                                <span class="font-medium text-gray-800" x-text="item.itemName"></span>
+                                                <span x-show="item.size" class="text-gray-500 text-sm" x-text="' (' + formatSize(item.size) + ')'"></span>
+                                                <span class="text-gray-500 text-sm" x-text="' x ' + item.quantity"></span>
+                                            </div>
+                                            <span class="text-gray-800" x-text="'$' + (item.unitPrice * item.quantity).toFixed(2)"></span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Order Total -->
+                            <div class="flex justify-between items-center pt-4 border-t-2 border-gray-200">
+                                <span class="text-xl font-bold text-gray-800">Total</span>
+                                <span class="text-2xl font-bold text-amber-800" x-text="'$' + (orderResult?.total?.toFixed(2) || '0.00')"></span>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex gap-4 mt-8">
+                                <button
+                                    @click="closeModal()"
+                                    class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 px-6 rounded-lg transition duration-200">
+                                    Close
+                                </button>
+                                <button
+                                    @click="startNewOrder()"
+                                    class="flex-1 bg-amber-800 hover:bg-amber-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200">
+                                    New Order
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Order Form (hidden when showing receipt or submitting) -->
+                        <div x-show="!orderResult && !orderSubmitting">
+
+                            <!-- Drinks Section (Task Group 3) -->
+                            <section class="mb-8">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-amber-800 pb-2">Drinks</h3>
+                                <div class="space-y-4">
+                                    <template x-for="drink in drinks" :key="'modal-drink-' + drink.id">
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <div class="flex justify-between items-start mb-3">
+                                                <div>
+                                                    <h4 class="font-semibold text-gray-800" x-text="drink.name"></h4>
+                                                    <p class="text-sm text-gray-600" x-text="drink.description"></p>
+                                                </div>
+                                            </div>
+                                            <!-- Size Selection -->
+                                            <div class="flex flex-wrap items-center gap-2 mb-3">
+                                                <label class="text-sm text-gray-600">Size:</label>
+                                                <div class="flex gap-1">
+                                                    <button
+                                                        @click="drinkSizes[drink.id] = 'SMALL'"
+                                                        :class="drinkSizes[drink.id] === 'SMALL' ? 'bg-amber-800 text-white' : 'bg-white text-gray-700 border border-gray-300'"
+                                                        class="px-3 py-1 text-sm rounded-l-lg transition duration-200 hover:bg-amber-700 hover:text-white">
+                                                        S $<span x-text="drink.prices.SMALL?.toFixed(2) || '0.00'"></span>
+                                                    </button>
+                                                    <button
+                                                        @click="drinkSizes[drink.id] = 'MEDIUM'"
+                                                        :class="drinkSizes[drink.id] === 'MEDIUM' ? 'bg-amber-800 text-white' : 'bg-white text-gray-700 border border-gray-300'"
+                                                        class="px-3 py-1 text-sm transition duration-200 hover:bg-amber-700 hover:text-white">
+                                                        M $<span x-text="drink.prices.MEDIUM?.toFixed(2) || '0.00'"></span>
+                                                    </button>
+                                                    <button
+                                                        @click="drinkSizes[drink.id] = 'LARGE'"
+                                                        :class="drinkSizes[drink.id] === 'LARGE' ? 'bg-amber-800 text-white' : 'bg-white text-gray-700 border border-gray-300'"
+                                                        class="px-3 py-1 text-sm rounded-r-lg transition duration-200 hover:bg-amber-700 hover:text-white">
+                                                        L $<span x-text="drink.prices.LARGE?.toFixed(2) || '0.00'"></span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <!-- Add to Cart Button -->
+                                            <button
+                                                @click="addToCart(drink, 'DRINK', drinkSizes[drink.id])"
+                                                class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold py-2 px-4 rounded-lg transition duration-200">
+                                                Add to Cart
+                                            </button>
+                                        </div>
+                                    </template>
+                                </div>
+                            </section>
+
+                            <!-- Pastries Section (Task Group 3) -->
+                            <section class="mb-8">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-amber-800 pb-2">Sweet Treats</h3>
+                                <div class="space-y-4">
+                                    <template x-for="pastry in pastries" :key="'modal-pastry-' + pastry.id">
+                                        <div class="bg-gray-50 rounded-lg p-4">
+                                            <div class="flex justify-between items-start mb-3">
+                                                <div class="flex-1">
+                                                    <div class="flex items-center gap-2">
+                                                        <h4 class="font-semibold text-gray-800" x-text="pastry.name"></h4>
+                                                        <!-- Dietary Badges -->
+                                                        <span
+                                                            x-show="pastry.isVegan"
+                                                            class="bg-green-500 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
+                                                            Vegan
+                                                        </span>
+                                                        <span
+                                                            x-show="pastry.isGlutenFree"
+                                                            class="bg-amber-400 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded-full">
+                                                            GF
+                                                        </span>
+                                                    </div>
+                                                    <p class="text-sm text-gray-600" x-text="pastry.description"></p>
+                                                </div>
+                                                <span class="text-lg font-bold text-amber-800 ml-4">$<span x-text="pastry.price?.toFixed(2) || '0.00'"></span></span>
+                                            </div>
+                                            <!-- Add to Cart Button -->
+                                            <button
+                                                @click="addToCart(pastry, 'PASTRY', null)"
+                                                class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold py-2 px-4 rounded-lg transition duration-200">
+                                                Add to Cart
+                                            </button>
+                                        </div>
+                                    </template>
+                                </div>
+                            </section>
+
+                            <!-- Cart Section (Task Group 4) -->
+                            <section class="mb-8 bg-amber-50 rounded-lg p-4">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-amber-800 pb-2">
+                                    Your Order
+                                    <span x-show="cart.length > 0" class="text-base font-normal text-gray-600" x-text="'(' + cart.length + ' item' + (cart.length !== 1 ? 's' : '') + ')'"></span>
+                                </h3>
+
+                                <!-- Empty Cart Message -->
+                                <div x-show="cart.length === 0" class="text-center py-6 text-gray-500">
+                                    <p>Your cart is empty. Add some items to get started!</p>
+                                </div>
+
+                                <!-- Cart Items -->
+                                <div x-show="cart.length > 0" class="space-y-3">
+                                    <template x-for="(item, index) in cart" :key="'cart-' + index">
+                                        <div class="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm">
+                                            <div class="flex-1">
+                                                <span class="font-medium text-gray-800" x-text="item.itemName"></span>
+                                                <span x-show="item.size" class="text-gray-500 text-sm" x-text="' (' + formatSize(item.size) + ')'"></span>
+                                                <p class="text-sm text-gray-500">$<span x-text="item.unitPrice?.toFixed(2)"></span> each</p>
+                                            </div>
+                                            <!-- Quantity Controls -->
+                                            <div class="flex items-center gap-2">
+                                                <button
+                                                    @click="updateQuantity(index, -1)"
+                                                    class="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded-full transition duration-200 text-gray-700 font-bold">
+                                                    -
+                                                </button>
+                                                <span class="w-8 text-center font-semibold text-gray-800" x-text="item.quantity"></span>
+                                                <button
+                                                    @click="updateQuantity(index, 1)"
+                                                    class="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded-full transition duration-200 text-gray-700 font-bold">
+                                                    +
+                                                </button>
+                                            </div>
+                                            <!-- Line Total -->
+                                            <div class="w-20 text-right">
+                                                <span class="font-semibold text-amber-800">$<span x-text="(item.unitPrice * item.quantity).toFixed(2)"></span></span>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- Cart Total -->
+                                    <div class="flex justify-between items-center pt-4 border-t border-amber-200">
+                                        <span class="text-lg font-bold text-gray-800">Total</span>
+                                        <span class="text-xl font-bold text-amber-800" x-text="'$' + getCartTotal().toFixed(2)"></span>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Customer Name Input (Task Group 5) -->
+                            <section class="mb-8" x-show="cart.length > 0">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-amber-800 pb-2">Your Details</h3>
+                                <div>
+                                    <label for="customerName" class="block text-sm font-medium text-gray-700 mb-2">Your Name</label>
+                                    <input
+                                        type="text"
+                                        id="customerName"
+                                        x-model="customerName"
+                                        @blur="customerNameTouched = true"
+                                        :class="customerNameTouched && !isValidCustomerName() ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-amber-500 focus:border-amber-500'"
+                                        class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 transition duration-200"
+                                        placeholder="Enter your name">
+                                    <p
+                                        x-show="customerNameTouched && !isValidCustomerName()"
+                                        class="mt-2 text-sm text-red-600">
+                                        Please enter a valid name (letters, spaces, and hyphens only)
+                                    </p>
+                                </div>
+                            </section>
+
+                            <!-- Place Order Button (Task Group 5) -->
+                            <div x-show="cart.length > 0">
+                                <button
+                                    @click="submitOrder()"
+                                    :disabled="!canPlaceOrder()"
+                                    :class="canPlaceOrder() ? 'bg-amber-800 hover:bg-amber-700 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'"
+                                    class="w-full text-white font-semibold py-3 px-6 rounded-lg transition duration-200 text-lg">
+                                    Place Order
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- Footer -->
         <footer class="bg-gray-800 text-white py-6 mt-auto">

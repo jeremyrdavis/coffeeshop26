@@ -8,9 +8,9 @@
 
 4. [x] Order Placement API — Implement JAX-RS endpoints for creating orders and retrieving order details; validate order contents against available menu items `S`
 
-5. [ ] Order Modal UI — Create modal component for order placement with item selection, quantity controls, customer name input, and order submission `M`
+5. [x] Order Modal UI — Create modal component for order placement with item selection, quantity controls, customer name input, and order submission `M`
 
-6. [ ] Receipt Generation — Implement receipt display showing order summary, itemized list with prices, and total; displayed after successful order submission `S`
+6. [x] Receipt Generation — Implement receipt display showing order summary, itemized list with prices, and total; displayed after successful order submission `S`
 
 7. [ ] Trending Service Integration — Create separate trending analytics service and Camel route to aggregate order data; expose trending items endpoint `M`
 
