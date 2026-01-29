@@ -1,0 +1,5 @@
+io/arrogantprogrammer/receipt/ReceiptResponse.class
+io/arrogantprogrammer/receipt/ReceiptRouteBuilder.class
+io/arrogantprogrammer/receipt/ReceiptLineItem.class
+io/arrogantprogrammer/receipt/ChatModelProducer.class
+io/arrogantprogrammer/receipt/ReceiptRequest.class

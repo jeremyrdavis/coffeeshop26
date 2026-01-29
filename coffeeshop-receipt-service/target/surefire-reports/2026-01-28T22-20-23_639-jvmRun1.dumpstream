@@ -1,0 +1,3 @@
+# Created at 2026-01-28T22:20:24.001
+java.lang.NoSuchMethodError: 'org.junit.platform.engine.support.store.NamespacedHierarchicalStore org.junit.platform.launcher.LauncherSession.getStore()'
+

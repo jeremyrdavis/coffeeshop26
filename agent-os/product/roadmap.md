@@ -20,7 +20,7 @@
 
 10. [x] LLM Camel Integration — Create Camel route to call local LLM service for generating personalized receipt messages based on order contents and customer name `M`
 
-11. [ ] Personalized Receipt Messages — Integrate LLM-generated messages into receipt display; handle fallback gracefully if LLM service is unavailable `S`
+11. [x] Personalized Receipt Messages — Integrate LLM-generated messages into receipt display; handle fallback gracefully if LLM service is unavailable `S`
 
 12. [ ] Docker Compose Orchestration — Create complete Docker Compose configuration for all services (backend, frontend, trending service, LLM); include health checks and networking `M`
 

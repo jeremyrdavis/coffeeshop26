@@ -61,6 +61,29 @@ public final class OrderDtoMapper {
     }
 
     /**
+     * Converts an Order entity to OrderWithReceiptDTO, including a personalized message.
+     *
+     * @param order              the order entity
+     * @param personalizedMessage the LLM-generated personalized receipt message
+     * @return the corresponding OrderWithReceiptDTO
+     */
+    public static OrderWithReceiptDTO toOrderWithReceiptDto(Order order, String personalizedMessage) {
+        List<OrderLineItemDTO> lineItemDTOs = order.lineItems.stream()
+                .map(OrderDtoMapper::toDto)
+                .collect(Collectors.toList());
+
+        return new OrderWithReceiptDTO(
+                order.id,
+                order.customerName,
+                order.orderStatus.name(),
+                order.total,
+                order.createdAt,
+                lineItemDTOs,
+                personalizedMessage
+        );
+    }
+
+    /**
      * Converts a list of Order entities to a list of OrderDTOs.
      *
      * @param orders the list of order entities
