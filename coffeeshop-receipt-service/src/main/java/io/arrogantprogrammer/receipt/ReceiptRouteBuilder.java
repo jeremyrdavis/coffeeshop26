@@ -39,7 +39,9 @@ public class ReceiptRouteBuilder extends RouteBuilder {
         from("langchain4j-tools:historyTool?tags=receipt&description=Get a historical event that happened on this day")
                 .routeId("historyTool")
                 .log("History tool invoked by LLM agent")
-                .to("http://localhost:8086/api/history/today?bridgeEndpoint=true")
+                .setBody(constant(null))
+                .removeHeaders("CamelHttp*")
+                .to("http://localhost:8086/api/history/today")
                 .convertBodyTo(String.class);
 
         // Tool consumer route: Weather lookup
@@ -47,7 +49,9 @@ public class ReceiptRouteBuilder extends RouteBuilder {
         from("langchain4j-tools:weatherTool?tags=receipt&description=Get current weather conditions")
                 .routeId("weatherTool")
                 .log("Weather tool invoked by LLM agent")
-                .to("http://localhost:8085/api/weather?bridgeEndpoint=true")
+                .setBody(constant(null))
+                .removeHeaders("CamelHttp*")
+                .to("http://localhost:8085/api/weather")
                 .convertBodyTo(String.class);
 
         // Main processing route: receives ReceiptRequest, invokes LLM agent, returns ReceiptResponse
@@ -68,7 +72,7 @@ public class ReceiptRouteBuilder extends RouteBuilder {
                                 .map(item -> item.quantity() + "x " + item.name())
                                 .collect(Collectors.joining(", "));
 
-                        // Build chat messages for the LLM agent
+                        // Build chat messages for the LLM agent (langchain4j-tools expects List<ChatMessage>)
                         List<ChatMessage> messages = new ArrayList<>();
                         messages.add(new SystemMessage(
                                 "You are a friendly coffeeshop assistant. Write a short, warm personalized receipt message (1-2 sentences). " +
