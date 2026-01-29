@@ -12,13 +12,13 @@
 
 6. [x] Receipt Generation — Implement receipt display showing order summary, itemized list with prices, and total; displayed after successful order submission `S`
 
-7. [ ] Trending Service Integration — Create separate trending analytics service and Camel route to aggregate order data; expose trending items endpoint `M`
+7. [x] Trending Service Integration — Create separate trending analytics service and Camel route to aggregate order data; expose trending items endpoint `M`
 
-8. [ ] Trending Display UI — Add "What's Trending" section to frontend that polls trending endpoint and displays popular items with order counts `S`
+8. [x] Trending Display UI — Add "What's Trending" section to frontend that polls trending endpoint and displays popular items with order counts `S`
 
-9. [ ] Local LLM Docker Setup — Configure Docker Compose to run local LLM service (e.g., Ollama); document setup and model selection `M`
+9. [x] Local LLM Docker Setup — Configure Docker Compose to run local LLM service (e.g., Ollama); document setup and model selection `M`
 
-10. [ ] LLM Camel Integration — Create Camel route to call local LLM service for generating personalized receipt messages based on order contents and customer name `M`
+10. [x] LLM Camel Integration — Create Camel route to call local LLM service for generating personalized receipt messages based on order contents and customer name `M`
 
 11. [ ] Personalized Receipt Messages — Integrate LLM-generated messages into receipt display; handle fallback gracefully if LLM service is unavailable `S`
 
